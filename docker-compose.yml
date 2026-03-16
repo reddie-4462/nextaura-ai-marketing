@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: nextaura_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - nextaura_network
+
+  backend:
+    build: ./backend
+    container_name: nextaura_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - MONGODB_URL=mongodb://mongodb:27017
+      - DATABASE_NAME=nextaura
+    depends_on:
+      - mongodb
+    networks:
+      - nextaura_network
+
+  frontend:
+    build: ./frontend
+    container_name: nextaura_frontend
+    ports:
+      - "8080:80"
+    networks:
+      - nextaura_network
+    depends_on:
+      - backend
+
+networks:
+  nextaura_network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
